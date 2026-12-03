@@ -12,7 +12,7 @@ output "security_group_ids" {
   description = "IDs on the AWS Security Groups associated with the instance"
   value = compact(
     concat(
-      formatlist("%s", module.security_group.id),
+      [module.security_group.id],
       local.associated_security_group_ids
     )
   )

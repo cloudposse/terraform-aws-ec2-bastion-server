@@ -89,3 +89,29 @@ func TestExamplesComplete(t *testing.T) {
 	// Verify we're getting back the outputs we expect
 	assert.Contains(t, securityGroupARN, "arn:aws:ec2", "SG ID should contains substring 'arn:aws:ec2'")
 }
+
+// A disabled module creates no security group, so its outputs must still evaluate without one.
+// Not parallel: it shares the examples/complete working directory with TestExamplesComplete,
+// which stays paused until this test has finished.
+func TestExamplesCompleteDisabled(t *testing.T) {
+	rand.Seed(time.Now().UnixNano())
+	randID := strconv.Itoa(rand.Intn(100000))
+	attributes := []string{randID}
+
+	terraformOptions := &terraform.Options{
+		TerraformDir: "../../examples/complete",
+		Upgrade:      true,
+		VarFiles:     []string{"fixtures.us-east-2.tfvars"},
+		Vars: map[string]interface{}{
+			"attributes": attributes,
+			"enabled":    "false",
+		},
+	}
+
+	defer terraform.Destroy(t, terraformOptions)
+
+	results := terraform.InitAndApply(t, terraformOptions)
+
+	assert.Contains(t, results, "Resources: 0 added, 0 changed, 0 destroyed.")
+	assert.Empty(t, terraform.OutputList(t, terraformOptions, "security_group_ids"))
+}
