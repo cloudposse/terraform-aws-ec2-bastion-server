@@ -68,6 +68,7 @@ resource "aws_instance" "default" {
   count                       = module.this.enabled ? 1 : 0
   ami                         = coalesce(var.ami, join("", data.aws_ami.default[*].id))
   instance_type               = var.instance_type
+  source_dest_check           = var.source_dest_check
   user_data                   = length(var.user_data_base64) > 0 ? var.user_data_base64 : local.user_data_templated
   vpc_security_group_ids      = local.create_security_group ? concat([module.security_group.id], local.associated_security_group_ids) : local.associated_security_group_ids
   iam_instance_profile        = local.instance_profile
